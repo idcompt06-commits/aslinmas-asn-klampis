@@ -6,10 +6,8 @@
     <title>Scanner Identitas KTA/KTP & Rekap Excel Otomatis</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- SheetJS (XLSX) untuk export Excel -->
+    <!-- SheetJS (XLSX) untuk export Excel khusus Superadmin -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-    <!-- Tesseract.js untuk OCR fallback di browser -->
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <!-- Font Awesome untuk Ikon -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -23,14 +21,15 @@
                         display: ['Plus Jakarta Sans', 'sans-serif'],
                     },
                     colors: {
-                        navy: {
-                            850: '#132238',
-                            900: '#0f1c2e',
-                            950: '#08101c',
+                        tealdeep: {
+                            850: '#0b3b3c',
+                            900: '#072b2c',
+                            950: '#041a1b',
                         },
                         emeraldbrand: {
                             50: '#ecfdf5',
                             100: '#d1fae5',
+                            500: '#10b981',
                             600: '#059669',
                             700: '#047857',
                             800: '#065f46',
@@ -50,7 +49,8 @@
         }
     </script>
     <style>
-        body {
+        html, body {
+            overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }
@@ -67,9 +67,9 @@
             border-radius: 8px;
         }
         @keyframes scanLine {
-            0% { top: 2%; opacity: 0.25; }
-            50% { top: 95%; opacity: 1; }
-            100% { top: 2%; opacity: 0.25; }
+            0% { top: 4%; opacity: 0.35; }
+            50% { top: 92%; opacity: 1; }
+            100% { top: 4%; opacity: 0.35; }
         }
         .scanner-laser {
             position: absolute;
@@ -78,7 +78,7 @@
             height: 3px;
             background: linear-gradient(90deg, transparent, #fbbf24, #10b981, #fbbf24, transparent);
             box-shadow: 0 0 12px 2px rgba(251, 191, 36, 0.85);
-            animation: scanLine 2s linear infinite;
+            animation: scanLine 1.5s linear infinite;
         }
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
@@ -90,39 +90,39 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col pb-20 sm:pb-8">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col pb-24 sm:pb-8">
 
     <!-- Navbar Header Mobile & Tablet First -->
-    <header class="bg-gradient-to-r from-navy-950 via-navy-900 to-emeraldbrand-900 text-white shadow-lg border-b-2 border-gold-500 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2.5">
-            <div class="flex items-center gap-3 min-w-0">
+    <header class="bg-gradient-to-r from-tealdeep-950 via-tealdeep-900 to-emeraldbrand-900 text-white shadow-lg border-b-2 border-gold-500 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 p-0.5 shadow-md flex items-center justify-center shrink-0">
-                    <div class="w-full h-full bg-navy-950 rounded-[10px] flex items-center justify-center text-gold-400">
+                    <div class="w-full h-full bg-tealdeep-950 rounded-[10px] flex items-center justify-center text-gold-400">
                         <i class="fa-solid fa-id-card-clip text-lg"></i>
                     </div>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h1 class="font-display font-bold text-base sm:text-xl tracking-tight text-white truncate">
+                        <h1 class="font-display font-bold text-sm sm:text-xl tracking-tight text-white truncate">
                             Scanner KTA/KTP & Excel
                         </h1>
                         <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gold-500/20 text-gold-300 border border-gold-400/30">
-                            Multi-Layer OCR
+                            Ekstraksi 10 Field Cepat
                         </span>
                     </div>
                     <p id="driveHeaderStatus" class="text-[11px] sm:text-xs text-emerald-200 truncate">
-                        <i class="fa-solid fa-cloud text-emerald-400 mr-1"></i>Drive Siap • Optimal HP & Tablet
+                        <i class="fa-solid fa-bolt text-gold-400 mr-1"></i>Mode Cepat • Drive Siap
                     </p>
                 </div>
             </div>
 
             <!-- Kontrol Role & Tombol Export Excel -->
-            <div class="flex items-center gap-2 ml-auto">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <div id="roleControlContainer" class="flex items-center gap-1.5">
                     <!-- Dirender dinamis oleh JS -->
                 </div>
 
-                <button id="btnDownloadExcelHeader" type="button" onclick="handleExcelDownloadAttempt()" class="min-h-[44px] bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-xs sm:text-sm px-3.5 sm:px-4 py-2 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-95">
+                <button id="btnDownloadExcelHeader" type="button" onclick="handleExcelDownloadAttempt()" class="min-h-[44px] bg-tealdeep-850 hover:bg-tealdeep-800 text-slate-200 border border-emeraldbrand-700/60 font-bold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl shadow-md transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95">
                     <i id="excelBtnLockIcon" class="fa-solid fa-lock text-gold-400 text-xs"></i>
                     <i class="fa-solid fa-file-excel text-sm sm:text-base text-emerald-400"></i>
                     <span>Excel</span>
@@ -132,22 +132,22 @@
     </header>
 
     <!-- Panel Khusus Superadmin (Muncul setelah PIN 5584 valid) -->
-    <section id="superadminCloudPanel" class="hidden bg-navy-900 text-white border-b border-gold-500/40">
+    <section id="superadminCloudPanel" class="hidden bg-tealdeep-900 text-white border-b border-gold-500/40">
         <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2 font-semibold text-gold-300">
                 <i class="fa-solid fa-crown"></i>
                 <span>Panel Superadmin (PIN 5584)</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="pullDataFromDrive()" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-emeraldbrand-700 hover:bg-emeraldbrand-600 text-white font-semibold flex items-center gap-1.5 cursor-pointer active:scale-95">
+                <button type="button" onclick="pullDataFromDrive()" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-emeraldbrand-700 hover:bg-emeraldbrand-600 text-white font-semibold flex items-center gap-1.5 cursor-pointer active:scale-95">
                     <i class="fa-solid fa-cloud-arrow-down"></i>
                     <span>Tarik Data Drive</span>
                 </button>
-                <button type="button" onclick="backupSnapshotToDrive()" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-navy-850 hover:bg-slate-800 border border-gold-500/40 text-gold-300 font-semibold flex items-center gap-1.5 cursor-pointer active:scale-95">
+                <button type="button" onclick="backupSnapshotToDrive()" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-tealdeep-850 hover:bg-tealdeep-800 border border-gold-500/40 text-gold-300 font-semibold flex items-center gap-1.5 cursor-pointer active:scale-95">
                     <i class="fa-solid fa-hard-drive"></i>
                     <span>Backup Drive</span>
                 </button>
-                <button type="button" onclick="retryPendingSync()" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold flex items-center gap-1.5 cursor-pointer active:scale-95">
+                <button type="button" onclick="retryPendingSync()" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold flex items-center gap-1.5 cursor-pointer active:scale-95">
                     <i class="fa-solid fa-rotate"></i>
                     <span>Sync Pending</span>
                 </button>
@@ -161,7 +161,7 @@
         <!-- Kartu Statistik Ringkasan (2 kolom di HP, 4 kolom di Tablet/Desktop) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0">
+                <div class="w-11 h-11 rounded-xl bg-tealdeep-900 text-gold-400 flex items-center justify-center shrink-0">
                     <i class="fa-solid fa-users text-base sm:text-lg"></i>
                 </div>
                 <div class="min-w-0">
@@ -191,36 +191,34 @@
             </div>
 
             <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-clock-rotate-left text-base sm:text-lg"></i>
+                <div class="w-11 h-11 rounded-xl bg-emeraldbrand-50 text-emeraldbrand-800 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-id-badge text-base sm:text-lg"></i>
                 </div>
                 <div class="min-w-0">
-                    <p class="text-[11px] sm:text-xs font-medium text-slate-500">Scan Terakhir</p>
+                    <p class="text-[11px] sm:text-xs font-medium text-slate-500">Data Terakhir</p>
                     <p id="statLastScan" class="text-xs sm:text-sm font-bold text-slate-800 truncate">-</p>
                 </div>
             </div>
         </div>
 
-        <!-- Area Scanner & Status (1 kolom di HP, 12 kolom grid di Tablet/Desktop) -->
+        <!-- Area Scanner & Status -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
             <!-- Dropzone & Aksi Cepat HP/Tablet -->
             <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-4">
                 <div>
-                    <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
                             <i class="fa-solid fa-camera text-emeraldbrand-700"></i>
                             <span>Upload / Foto Kartu Identitas</span>
                         </h2>
                         <span class="text-[11px] text-emeraldbrand-800 bg-emeraldbrand-50 border border-emeraldbrand-200 px-2.5 py-1 rounded-lg font-semibold">
-                            Auto-Kompres 1280px
+                            Kompresi Max 1000px • JPEG 0.78
                         </span>
                     </div>
 
                     <!-- Drop Zone Sentuh Besar -->
                     <div id="dropZone" class="relative border-2 border-dashed border-emeraldbrand-300 hover:border-emeraldbrand-600 bg-emeraldbrand-50/40 hover:bg-emeraldbrand-50/80 rounded-2xl p-5 sm:p-7 text-center transition-all cursor-pointer group">
-                        <!-- Input galeri/file -->
                         <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
-                        <!-- Input kamera langsung di HP/Tablet -->
                         <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
 
                         <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-white shadow-sm border border-emeraldbrand-200 flex items-center justify-center text-emeraldbrand-700 group-hover:scale-105 transition-transform">
@@ -231,13 +229,13 @@
                             Ketuk untuk pilih foto atau seret gambar ke sini
                         </p>
                         <p class="text-xs text-slate-500 max-w-md mx-auto">
-                            Mendukung KTA ASLINMAS, KTP, SIM & kartu identitas. Dilengkapi Gemini Vision + OCR Browser + Form Verifikasi Instan.
+                            Ekstraksi cepat 10 field kartu identitas (Nama, No. KTA, Jabatan, Masa Berlaku, Tagline, Kategori, Provinsi, Kabupaten, Kec/Wilayah, Situs Web).
                         </p>
                     </div>
 
-                    <!-- Tombol Aksi Cepat (Tinggi >= 46px agar nyaman disentuh di HP/Tablet) -->
+                    <!-- Tombol Aksi Cepat (Tinggi >= 46px nyaman di HP/Tablet) -->
                     <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <button type="button" onclick="document.getElementById('cameraInput').click()" class="min-h-[46px] bg-navy-900 hover:bg-navy-850 text-gold-300 text-xs font-bold px-3 py-2.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95">
+                        <button type="button" onclick="document.getElementById('cameraInput').click()" class="min-h-[46px] bg-tealdeep-900 hover:bg-tealdeep-850 text-gold-300 text-xs font-bold px-3 py-2.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95">
                             <i class="fa-solid fa-camera"></i>
                             <span>Kamera</span>
                         </button>
@@ -249,21 +247,21 @@
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
                             <span>Contoh KTA</span>
                         </button>
-                        <button type="button" onclick="openManualModal(null, 'Input Manual Cepat')" class="min-h-[46px] bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
+                        <button type="button" onclick="openManualModal(null, 'Input Manual 10 Field')" class="min-h-[46px] bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
                             <i class="fa-solid fa-pen-to-square"></i>
                             <span>Manual</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Pengaturan Opsional Gemini API Key & Auto-Excel -->
+                <!-- Pengaturan Auto-Download Excel (Superadmin) & Gemini API Key Opsional -->
                 <div class="pt-3.5 border-t border-slate-100 space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <label class="inline-flex items-center cursor-pointer select-none min-h-[40px]">
                             <input type="checkbox" id="autoDownloadExcelToggle" class="sr-only peer">
                             <div class="relative w-11 h-6 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emeraldbrand-700"></div>
                             <span class="ms-3 text-xs sm:text-sm font-medium text-slate-700">
-                                Auto-Download Excel setelah scan
+                                Auto-Download Excel setelah simpan
                             </span>
                         </label>
                         <span id="autoExcelAdminBadge" class="inline-flex items-center self-start sm:self-auto gap-1 text-[10px] font-bold uppercase px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 border border-amber-200">
@@ -273,11 +271,11 @@
 
                     <!-- Kolom Gemini API Key Opsional (Tersimpan lokal di perangkat) -->
                     <div class="flex items-center gap-2">
-                        <div class="relative flex-1">
+                        <div class="relative flex-1 min-w-0">
                             <i class="fa-solid fa-key absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input type="password" id="customGeminiKeyInput" placeholder="Gemini API Key opsional (kosongkan untuk OCR lokal otomatis)" class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emeraldbrand-600">
+                            <input type="password" id="customGeminiKeyInput" placeholder="Gemini API Key opsional (kosongkan = mode cepat pola/offline)" class="w-full min-h-[42px] pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emeraldbrand-600">
                         </div>
-                        <button type="button" onclick="saveCustomGeminiKey()" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+                        <button type="button" onclick="saveCustomGeminiKey()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-tealdeep-900 hover:bg-tealdeep-850 text-gold-300 text-xs font-bold shrink-0 cursor-pointer active:scale-95">
                             Simpan Key
                         </button>
                     </div>
@@ -288,18 +286,18 @@
             <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col">
                 <div class="flex items-center justify-between mb-3">
                     <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-microchip text-gold-600"></i>
-                        <span>Status Pemindaian</span>
+                        <i class="fa-solid fa-bolt text-gold-600"></i>
+                        <span>Status Baca Cepat</span>
                     </h2>
                     <span id="scanQueueCounter" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emeraldbrand-50 text-emeraldbrand-800 border border-emeraldbrand-200">
                         Siap Scan
                     </span>
                 </div>
 
-                <div id="previewContainer" class="flex-grow flex flex-col justify-center items-center bg-slate-50 rounded-xl border border-slate-200/80 p-3.5 sm:p-4 min-h-[190px] relative overflow-hidden">
+                <div id="previewContainer" class="flex-grow flex flex-col justify-center items-center bg-slate-50 rounded-xl border border-slate-200/80 p-3.5 sm:p-4 min-h-[195px] relative overflow-hidden">
                     <!-- Idle State -->
                     <div id="idlePreviewState" class="w-full flex items-center gap-3.5 sm:gap-4">
-                        <div class="w-16 h-24 sm:w-20 sm:h-28 rounded-xl bg-gradient-to-b from-navy-900 to-emeraldbrand-950 border-2 border-gold-400 p-2 flex flex-col items-center justify-between text-center shrink-0 shadow">
+                        <div class="w-16 h-24 sm:w-20 sm:h-28 rounded-xl bg-gradient-to-b from-tealdeep-900 to-emeraldbrand-950 border-2 border-gold-400 p-2 flex flex-col items-center justify-between text-center shrink-0 shadow">
                             <span class="text-[8px] font-bold text-gold-300 tracking-wider">ASLINMAS</span>
                             <div class="w-8 h-9 sm:w-9 sm:h-10 rounded bg-red-600 border border-gold-300 flex items-center justify-center text-white text-xs">
                                 <i class="fa-solid fa-user-tie"></i>
@@ -313,28 +311,28 @@
                             <h3 id="previewLastName" class="font-bold text-slate-900 text-sm sm:text-base truncate">IMAM SYAFII</h3>
                             <p id="previewLastId" class="text-xs font-mono font-semibold text-emeraldbrand-800 truncate">ASL-2026-1304660</p>
                             <p id="previewLastRegion" class="text-xs text-slate-500 truncate">JAWA TIMUR • KAB. BANGKALAN</p>
-                            <p class="text-[11px] text-slate-400 pt-0.5">Foto/upload kartu baru untuk membaca otomatis & membuka form verifikasi.</p>
+                            <p id="previewLastMeta" class="text-[11px] text-slate-400 truncate">KLAMPIS - BATOR • aslinmas.id</p>
                         </div>
                     </div>
 
                     <!-- Scanning State -->
                     <div id="activeScanState" class="hidden w-full flex flex-col items-center text-center">
-                        <div class="relative w-28 h-32 sm:w-32 sm:h-36 rounded-xl overflow-hidden border-2 border-gold-500 shadow-md mb-2.5 bg-navy-950">
+                        <div class="relative w-28 h-32 sm:w-32 sm:h-36 rounded-xl overflow-hidden border-2 border-gold-500 shadow-md mb-2.5 bg-tealdeep-950">
                             <img id="scanningImagePreview" src="" alt="Scanning" class="w-full h-full object-cover opacity-85">
                             <div class="scanner-laser"></div>
                         </div>
-                        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-navy-900">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-tealdeep-900">
                             <i class="fa-solid fa-spinner fa-spin text-gold-600"></i>
                             <span id="scanningStatusText">Memproses gambar...</span>
                         </div>
-                        <p id="scanningSubText" class="text-[11px] text-slate-500 mt-1">Kompresi & ekstraksi identitas multi-layer</p>
+                        <p id="scanningSubText" class="text-[11px] text-slate-500 mt-1">Kompresi 1000px & ekstraksi 10 field</p>
                     </div>
                 </div>
 
                 <!-- Log Aktivitas -->
                 <div id="scanLogList" class="mt-3 max-h-24 overflow-y-auto space-y-1.5 text-xs">
                     <div class="flex items-center justify-between text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                        <span class="truncate pr-2"><i class="fa-solid fa-circle-check text-emeraldbrand-600 mr-1.5"></i>Sistem siap memindai KTA/KTP</span>
+                        <span class="truncate pr-2"><i class="fa-solid fa-circle-check text-emeraldbrand-600 mr-1.5"></i>Sistem ekstraksi cepat siap digunakan</span>
                         <span class="text-[10px] text-slate-400 shrink-0">Aktif</span>
                     </div>
                 </div>
@@ -347,19 +345,19 @@
                 <div>
                     <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
                         <i class="fa-solid fa-table-list text-emeraldbrand-700"></i>
-                        <span>Data Rekapitulasi Identitas</span>
+                        <span>Data Rekapitulasi Identitas (10 Field)</span>
                     </h2>
-                    <p class="text-xs text-slate-500">Data tersimpan aman di perangkat dan tersinkron ke Google Drive.</p>
+                    <p class="text-xs text-slate-500">Tersimpan otomatis di perangkat & terkirim ke Google Apps Script / Drive.</p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 w-full lg:w-auto">
                     <div class="relative sm:col-span-2">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="searchInput" placeholder="Cari nama, ID, desa, kab..." class="w-full min-h-[42px] pl-8 pr-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emeraldbrand-600">
+                        <input type="text" id="searchInput" placeholder="Cari nama, no KTA, wilayah, situs..." class="w-full min-h-[42px] pl-8 pr-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emeraldbrand-600">
                     </div>
 
                     <select id="filterRegion" class="min-h-[42px] px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emeraldbrand-600 text-slate-700">
-                        <option value="">Semua Wilayah</option>
+                        <option value="">Semua Kabupaten</option>
                     </select>
 
                     <button id="btnResetAll" type="button" onclick="confirmClearAll()" class="min-h-[42px] px-3 py-2 text-xs sm:text-sm font-semibold text-slate-500 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
@@ -379,16 +377,18 @@
             <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-navy-900 text-white text-xs uppercase tracking-wider">
+                        <tr class="bg-tealdeep-900 text-white text-xs uppercase tracking-wider">
                             <th class="py-3.5 px-3 font-semibold text-center w-12">No</th>
-                            <th class="py-3.5 px-3 font-semibold">Nama Lengkap</th>
-                            <th class="py-3.5 px-3 font-semibold">Nomor ID / KTA</th>
-                            <th class="py-3.5 px-3 font-semibold">Jabatan / Status</th>
+                            <th class="py-3.5 px-3 font-semibold">Nama</th>
+                            <th class="py-3.5 px-3 font-semibold">Nomor KTA</th>
+                            <th class="py-3.5 px-3 font-semibold">Jabatan</th>
                             <th class="py-3.5 px-3 font-semibold">Masa Berlaku</th>
+                            <th class="py-3.5 px-3 font-semibold">Tagline</th>
                             <th class="py-3.5 px-3 font-semibold">Kategori</th>
                             <th class="py-3.5 px-3 font-semibold">Provinsi</th>
-                            <th class="py-3.5 px-3 font-semibold">Kabupaten/Kota</th>
-                            <th class="py-3.5 px-3 font-semibold">Kec. - Desa</th>
+                            <th class="py-3.5 px-3 font-semibold">Kabupaten</th>
+                            <th class="py-3.5 px-3 font-semibold">Kec. / Wilayah</th>
+                            <th class="py-3.5 px-3 font-semibold">Situs Web</th>
                             <th class="py-3.5 px-3 font-semibold">Drive</th>
                             <th class="py-3.5 px-3 font-semibold text-center w-24">Aksi</th>
                         </tr>
@@ -402,7 +402,7 @@
             <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
                 <div id="tableCountInfo">Menampilkan 0 dari 0 data</div>
                 <button type="button" onclick="fillSampleAslinmasCard()" class="text-emeraldbrand-800 hover:underline font-semibold cursor-pointer">
-                    <i class="fa-solid fa-plus-circle mr-1"></i>Tambah Contoh KTA (IMAM SYAFII)
+                    <i class="fa-solid fa-plus-circle mr-1"></i>Uji Cepat Contoh KTA (IMAM SYAFII)
                 </button>
             </div>
         </section>
@@ -410,7 +410,7 @@
 
     <!-- Bottom Action Bar Khusus HP (Mudah dijangkau jempol) -->
     <nav class="sm:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 z-30 flex items-center justify-around gap-2 shadow-lg">
-        <button type="button" onclick="document.getElementById('cameraInput').click()" class="flex-1 min-h-[44px] rounded-xl bg-navy-900 text-gold-300 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95">
+        <button type="button" onclick="document.getElementById('cameraInput').click()" class="flex-1 min-h-[44px] rounded-xl bg-tealdeep-900 text-gold-300 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95">
             <i class="fa-solid fa-camera"></i>
             <span>Foto Kartu</span>
         </button>
@@ -424,13 +424,13 @@
         </button>
     </nav>
 
-    <!-- Modal Verifikasi / Edit / Tambah Manual -->
+    <!-- Modal Verifikasi / Edit / Tambah Manual (10 Field Terstruktur) -->
     <div id="editModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden">
-            <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between border-b-2 border-gold-500">
+            <div class="bg-tealdeep-900 text-white px-5 py-4 flex items-center justify-between border-b-2 border-gold-500">
                 <h3 id="modalTitle" class="font-display font-bold text-base sm:text-lg flex items-center gap-2">
                     <i class="fa-solid fa-clipboard-check text-gold-400"></i>
-                    <span>Verifikasi Hasil Scan Identitas</span>
+                    <span>Verifikasi Hasil Baca (10 Field)</span>
                 </h3>
                 <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer">
                     <i class="fa-solid fa-xmark text-lg"></i>
@@ -438,47 +438,53 @@
             </div>
 
             <form id="editForm" onsubmit="saveModalData(event)" class="p-4 sm:p-5 space-y-3.5 max-h-[82vh] overflow-y-auto">
-                <div id="ocrExtractedSnippetBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
-                    <p class="font-bold mb-1"><i class="fa-solid fa-text-height mr-1"></i>Teks Terdeteksi OCR (Silakan koreksi bila perlu):</p>
-                    <p id="ocrRawTextPreview" class="font-mono text-[11px] text-amber-800 break-words max-h-20 overflow-y-auto"></p>
+                <div id="scanModeBanner" class="bg-emeraldbrand-50 border border-emeraldbrand-200 rounded-xl px-3.5 py-2.5 text-xs text-emeraldbrand-900 flex items-center justify-between gap-2">
+                    <span id="scanModeBannerText" class="font-semibold"><i class="fa-solid fa-bolt text-gold-600 mr-1.5"></i>Hasil ekstraksi cepat siap diverifikasi.</span>
                 </div>
 
                 <input type="hidden" id="editRecordId">
                 <input type="hidden" id="editSourceFile">
-                <input type="hidden" id="editIsNewFromScan">
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
-                        <input type="text" id="fieldNama" required placeholder="Contoh: IMAM SYAFII" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">1. Nama *</label>
+                        <input type="text" id="fieldNama" required placeholder="IMAM SYAFII" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Anggota / NIK / ID *</label>
-                        <input type="text" id="fieldNomorId" required placeholder="Contoh: ASL-2026-1304660" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none font-mono uppercase">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">2. Nomor KTA *</label>
+                        <input type="text" id="fieldNomorKta" required placeholder="ASL-2026-1304660" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none font-mono uppercase">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan / Status</label>
-                        <input type="text" id="fieldJabatan" placeholder="Contoh: ANGGOTA ASLINMAS" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">3. Jabatan</label>
+                        <input type="text" id="fieldJabatan" placeholder="ANGGOTA ASLINMAS" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Masa Berlaku / Tanggal</label>
-                        <input type="text" id="fieldBerlaku" placeholder="Contoh: 10 DEC 2026" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">4. Masa Berlaku</label>
+                        <input type="text" id="fieldMasaBerlaku" placeholder="10 DEC 2026" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori / Keterangan</label>
-                        <input type="text" id="fieldKategori" placeholder="Contoh: SIMPATISAN" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">5. Tagline</label>
+                        <input type="text" id="fieldTagline" placeholder="PATRIOT PELINDUNG MASYARAKAT" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Provinsi</label>
-                        <input type="text" id="fieldProvinsi" placeholder="Contoh: JAWA TIMUR" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">6. Kategori</label>
+                        <input type="text" id="fieldKategori" placeholder="SIMPATISAN" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kabupaten / Kota</label>
-                        <input type="text" id="fieldKabupaten" placeholder="Contoh: KAB. BANGKALAN" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">7. Provinsi</label>
+                        <input type="text" id="fieldProvinsi" placeholder="JAWA TIMUR" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kecamatan - Desa/Kelurahan</label>
-                        <input type="text" id="fieldKecDesa" placeholder="Contoh: KLAMPIS - BATOR" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">8. Kabupaten</label>
+                        <input type="text" id="fieldKabupaten" placeholder="KAB. BANGKALAN" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">9. Kecamatan / Wilayah</label>
+                        <input type="text" id="fieldKecamatanWilayah" placeholder="KLAMPIS - BATOR" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">10. Situs Web</label>
+                        <input type="text" id="fieldSitusWeb" placeholder="aslinmas.id" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emeraldbrand-600 focus:outline-none lowercase">
                     </div>
                 </div>
 
@@ -517,12 +523,12 @@
     <!-- Modal Login Superadmin (PIN 4-Digit Nyaman Disentuh) -->
     <div id="adminLoginModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
         <div id="adminLoginCard" class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gold-400/50 max-w-sm w-full overflow-hidden">
-            <div class="bg-gradient-to-br from-navy-950 via-navy-900 to-emeraldbrand-900 text-white px-6 py-5 text-center relative border-b-2 border-gold-500">
+            <div class="bg-gradient-to-br from-tealdeep-950 via-tealdeep-900 to-emeraldbrand-900 text-white px-6 py-5 text-center relative border-b-2 border-gold-500">
                 <button type="button" onclick="closeAdminLoginModal()" class="absolute right-4 top-4 w-9 h-9 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
                 <div class="w-12 h-12 mx-auto mb-2 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 p-0.5 shadow-lg">
-                    <div class="w-full h-full bg-navy-950 rounded-[14px] flex items-center justify-center text-gold-400">
+                    <div class="w-full h-full bg-tealdeep-950 rounded-[14px] flex items-center justify-center text-gold-400">
                         <i class="fa-solid fa-shield-halved text-xl"></i>
                     </div>
                 </div>
@@ -532,10 +538,10 @@
 
             <div class="p-5 sm:p-6 space-y-4">
                 <div id="pinBoxesContainer" class="flex items-center justify-center gap-3">
-                    <div class="pin-box w-12 h-13 rounded-xl border-2 border-slate-300 bg-slate-50 flex items-center justify-center text-xl font-extrabold text-navy-900 transition-all"></div>
-                    <div class="pin-box w-12 h-13 rounded-xl border-2 border-slate-300 bg-slate-50 flex items-center justify-center text-xl font-extrabold text-navy-900 transition-all"></div>
-                    <div class="pin-box w-12 h-13 rounded-xl border-2 border-slate-300 bg-slate-50 flex items-center justify-center text-xl font-extrabold text-navy-900 transition-all"></div>
-                    <div class="pin-box w-12 h-13 rounded-xl border-2 border-slate-300 bg-slate-50 flex items-center justify-center text-xl font-extrabold text-navy-900 transition-all"></div>
+                    <div class="pin-box w-12 h-13 rounded-xl border-2 border-slate-300 bg-slate-50 flex items-center justify-center text-xl font-extrabold text-tealdeep-900 transition-all"></div>
+                    <div class="pin-box w-12 h-13 rounded-xl border-2 border-slate-300 bg-slate-50 flex items-center justify-center text-xl font-extrabold text-tealdeep-900 transition-all"></div>
+                    <div class="pin-box w-12 h-13 rounded-xl border-2 border-slate-300 bg-slate-50 flex items-center justify-center text-xl font-extrabold text-tealdeep-900 transition-all"></div>
+                    <div class="pin-box w-12 h-13 rounded-xl border-2 border-slate-300 bg-slate-50 flex items-center justify-center text-xl font-extrabold text-tealdeep-900 transition-all"></div>
                 </div>
                 <p id="pinErrorMsg" class="hidden text-center text-xs font-semibold text-red-600">
                     <i class="fa-solid fa-circle-exclamation mr-1"></i>PIN salah! Silakan coba lagi.
@@ -559,7 +565,7 @@
                     </button>
                 </div>
 
-                <button type="button" onclick="verifySuperadminPin()" class="w-full min-h-[46px] py-2.5 rounded-xl bg-gradient-to-r from-navy-900 to-emeraldbrand-800 text-gold-300 font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-95">
+                <button type="button" onclick="verifySuperadminPin()" class="w-full min-h-[46px] py-2.5 rounded-xl bg-gradient-to-r from-tealdeep-900 to-emeraldbrand-800 text-gold-300 font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-95">
                     <i class="fa-solid fa-unlock-keyhole"></i>
                     <span>Buka Akses Superadmin</span>
                 </button>
@@ -568,30 +574,33 @@
     </div>
 
     <!-- Toast Notifikasi -->
-    <div id="toastContainer" class="fixed bottom-20 sm:bottom-4 right-3 left-3 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm w-auto sm:w-full pointer-events-none"></div>
+    <div id="toastContainer" class="fixed bottom-24 sm:bottom-4 right-3 left-3 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm w-auto sm:w-full pointer-events-none"></div>
 
     <script>
         // ==========================================
-        // KONFIGURASI UTAMA
+        // KONFIGURASI UTAMA (10 FIELD TERSTRUKTUR)
         // ==========================================
-        const STORAGE_KEY = 'aslinmas_identity_records_v2';
-        const AUTO_EXCEL_KEY = 'aslinmas_auto_excel_v2';
-        const ADMIN_SESSION_KEY = 'aslinmas_superadmin_v2';
+        const STORAGE_KEY = 'aslinmas_identity_10field_v1';
+        const AUTO_EXCEL_KEY = 'aslinmas_auto_excel_10field_v1';
+        const ADMIN_SESSION_KEY = 'aslinmas_superadmin_10field_v1';
         const GEMINI_KEY_STORAGE = 'aslinmas_gemini_api_key_v1';
         const SUPERADMIN_PIN = '5584';
         const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx0qKi4kTRd9ZqjjX5dFNAGJR1cGTw83onInPOTGklOsDKTELmA5KZnj6fbjR4e6UxT/exec';
-        const GEMINI_MODEL = 'gemini-3-flash-preview';
+        const GEMINI_VISION_MODEL = 'gemini-2.5-flash';
 
-        const SAMPLE_ASLINMAS = {
+        // Contoh acuan resmi 10 field persis sesuai format hasil baca yang disetujui
+        const SAMPLE_KTA_10_FIELD = {
             nama: 'IMAM SYAFII',
-            nomorId: 'ASL-2026-1304660',
+            nomor_kta: 'ASL-2026-1304660',
             jabatan: 'ANGGOTA ASLINMAS',
-            masaBerlaku: '10 DEC 2026',
+            masa_berlaku: '10 DEC 2026',
+            tagline: 'PATRIOT PELINDUNG MASYARAKAT',
             kategori: 'SIMPATISAN',
             provinsi: 'JAWA TIMUR',
             kabupaten: 'KAB. BANGKALAN',
-            kecDesa: 'KLAMPIS - BATOR',
-            sumberFile: 'KTA_ASL-2026-1304660_depan.jpg'
+            kecamatan_wilayah: 'KLAMPIS - BATOR',
+            situs_web: 'aslinmas.id',
+            sumberFile: 'KTA_ASL-2026-1304660_depan_2.jpg'
         };
 
         let records = [];
@@ -601,7 +610,7 @@
         let pendingAdminAction = null;
 
         // ==========================================
-        // INISIALISASI
+        // INISIALISASI APLIKASI
         // ==========================================
         document.addEventListener('DOMContentLoaded', () => {
             checkAdminSession();
@@ -641,10 +650,10 @@
             try {
                 if (val) {
                     localStorage.setItem(GEMINI_KEY_STORAGE, val);
-                    showToast('Gemini API Key disimpan di perangkat ini.', 'success');
+                    showToast('Gemini API Key disimpan. Mode Vision AI aktif.', 'success');
                 } else {
                     localStorage.removeItem(GEMINI_KEY_STORAGE);
-                    showToast('Menggunakan OCR lokal otomatis (tanpa API Key).', 'info');
+                    showToast('API Key dikosongkan. Mode baca cepat pola/offline aktif.', 'info');
                 }
             } catch (e) {
                 showToast('Gagal menyimpan API Key.', 'error');
@@ -652,7 +661,7 @@
         }
 
         // ==========================================
-        // ROLE & PIN 5584 SUPERADMIN
+        // SISTEM AKSES SUPERADMIN (PIN 5584)
         // ==========================================
         function updateRoleUI() {
             const roleContainer = document.getElementById('roleControlContainer');
@@ -675,7 +684,7 @@
                         </button>
                     </div>
                 `;
-                btnExcel.className = "min-h-[44px] bg-gradient-to-r from-gold-400 to-gold-600 text-navy-950 font-extrabold text-xs sm:text-sm px-3.5 sm:px-4 py-2 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-95";
+                btnExcel.className = "min-h-[44px] bg-gradient-to-r from-gold-400 to-gold-600 text-tealdeep-950 font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl shadow-md transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95";
                 lockIcon.classList.add('hidden');
 
                 const savedPref = localStorage.getItem(AUTO_EXCEL_KEY);
@@ -688,12 +697,12 @@
             } else {
                 adminPanel.classList.add('hidden');
                 roleContainer.innerHTML = `
-                    <button type="button" onclick="openAdminLoginModal(null, 'Masukkan PIN Superadmin (4 digit)')" class="min-h-[44px] bg-navy-850 hover:bg-slate-800 text-gold-300 border border-gold-500/40 text-xs font-bold px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95">
+                    <button type="button" onclick="openAdminLoginModal(null, 'Masukkan PIN Superadmin (4 digit)')" class="min-h-[44px] bg-tealdeep-850 hover:bg-tealdeep-800 text-gold-300 border border-gold-500/40 text-xs font-bold px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95">
                         <i class="fa-solid fa-shield-halved"></i>
                         <span>Admin</span>
                     </button>
                 `;
-                btnExcel.className = "min-h-[44px] bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-xs sm:text-sm px-3.5 sm:px-4 py-2 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-95";
+                btnExcel.className = "min-h-[44px] bg-tealdeep-850 hover:bg-tealdeep-800 text-slate-200 border border-emeraldbrand-700/60 font-bold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl shadow-md transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95";
                 lockIcon.classList.remove('hidden');
 
                 toggle.checked = false;
@@ -750,7 +759,7 @@
             document.getElementById('pinErrorMsg').classList.add('hidden');
             renderPinBoxes();
             if (currentPinBuffer.length === 4) {
-                setTimeout(verifySuperadminPin, 140);
+                setTimeout(verifySuperadminPin, 120);
             }
         }
 
@@ -772,10 +781,10 @@
             boxes.forEach((box, idx) => {
                 if (idx < currentPinBuffer.length) {
                     box.textContent = '•';
-                    box.className = 'pin-box w-12 h-13 rounded-xl border-2 border-emeraldbrand-700 bg-emeraldbrand-50 flex items-center justify-center text-xl font-extrabold text-navy-900 scale-105 transition-all';
+                    box.className = 'pin-box w-12 h-13 rounded-xl border-2 border-emeraldbrand-700 bg-emeraldbrand-50 flex items-center justify-center text-xl font-extrabold text-tealdeep-900 scale-105 transition-all';
                 } else {
                     box.textContent = '';
-                    box.className = 'pin-box w-12 h-13 rounded-xl border-2 border-slate-300 bg-slate-50 flex items-center justify-center text-xl font-extrabold text-navy-900 transition-all';
+                    box.className = 'pin-box w-12 h-13 rounded-xl border-2 border-slate-300 bg-slate-50 flex items-center justify-center text-xl font-extrabold text-tealdeep-900 transition-all';
                 }
             });
         }
@@ -790,13 +799,13 @@
                 showToast('Login Superadmin berhasil!', 'success');
 
                 if (actionToRun === 'download') {
-                    setTimeout(() => exportToExcel(false), 250);
+                    setTimeout(() => exportToExcel(false), 200);
                 } else if (actionToRun === 'autoToggle') {
                     const toggle = document.getElementById('autoDownloadExcelToggle');
                     toggle.checked = true;
                     localStorage.setItem(AUTO_EXCEL_KEY, 'true');
                 } else if (actionToRun === 'resetAll') {
-                    setTimeout(confirmClearAll, 200);
+                    setTimeout(confirmClearAll, 180);
                 }
             } else {
                 const card = document.getElementById('adminLoginCard');
@@ -809,7 +818,7 @@
                 setTimeout(() => {
                     currentPinBuffer = '';
                     renderPinBoxes();
-                }, 400);
+                }, 350);
             }
         }
 
@@ -829,29 +838,30 @@
         }
 
         // ==========================================
-        // PENYIMPANAN LOKAL & SINKRONISASI GOOGLE APPS SCRIPT
+        // PENYIMPANAN LOKAL & GOOGLE APPS SCRIPT
         // ==========================================
         function loadRecords() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
                 if (saved) {
-                    records = JSON.parse(saved);
+                    const parsed = JSON.parse(saved);
+                    records = Array.isArray(parsed) ? parsed.map(normalizeTenFieldRecord) : [];
                 } else {
-                    records = [{
+                    records = [normalizeTenFieldRecord({
                         id: 'rec-initial-001',
-                        ...SAMPLE_ASLINMAS,
+                        ...SAMPLE_KTA_10_FIELD,
                         syncStatus: 'synced',
                         waktuScan: formatNow()
-                    }];
+                    })];
                     saveRecords(false);
                 }
             } catch (e) {
-                records = [{
+                records = [normalizeTenFieldRecord({
                     id: 'rec-initial-001',
-                    ...SAMPLE_ASLINMAS,
+                    ...SAMPLE_KTA_10_FIELD,
                     syncStatus: 'synced',
                     waktuScan: formatNow()
-                }];
+                })];
             }
         }
 
@@ -885,7 +895,7 @@
 
             try {
                 const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 9000);
+                const timer = setTimeout(() => controller.abort(), 8000);
 
                 const res = await fetch(GAS_WEBAPP_URL, {
                     method: 'POST',
@@ -895,13 +905,15 @@
                         action: 'append',
                         data: {
                             nama: rec.nama,
-                            nomor_kta: rec.nomorId,
+                            nomor_kta: rec.nomor_kta,
                             jabatan: rec.jabatan,
-                            masa_berlaku: rec.masaBerlaku,
+                            masa_berlaku: rec.masa_berlaku,
+                            tagline: rec.tagline,
                             kategori: rec.kategori,
                             provinsi: rec.provinsi,
                             kabupaten: rec.kabupaten,
-                            kecamatan_desa: rec.kecDesa,
+                            kecamatan_wilayah: rec.kecamatan_wilayah,
+                            situs_web: rec.situs_web,
                             file_name: rec.sumberFile
                         }
                     })
@@ -918,11 +930,10 @@
                     throw new Error(json.message || 'Respons Drive gagal');
                 }
             } catch (err) {
-                // Tidak menghambat pemindaian lokal: tandai Pending Sync agar bisa dikirim ulang
                 records[idx].syncStatus = 'pending';
                 saveRecords(true);
                 renderAll();
-                setDriveHeaderStatus('Pending Sync (Data aman di HP)', 'text-amber-300');
+                setDriveHeaderStatus('Pending Sync (Tersimpan lokal)', 'text-amber-300');
             }
         }
 
@@ -940,7 +951,7 @@
             for (const item of pendingList) {
                 await syncRecordToDrive(item.id);
             }
-            showToast('Proses sinkronisasi pending selesai.', 'success');
+            showToast('Sinkronisasi data pending selesai.', 'success');
         }
 
         async function pullDataFromDrive() {
@@ -959,16 +970,18 @@
                 if (!json.ok || !Array.isArray(json.data)) {
                     throw new Error(json.message || 'Data Drive kosong/tidak valid');
                 }
-                const mapped = json.data.map((d, i) => ({
+                const mapped = json.data.map((d, i) => normalizeTenFieldRecord({
                     id: 'drv-' + Date.now() + '-' + i,
-                    nama: (d.nama || '-').toUpperCase(),
-                    nomorId: (d.nomor_kta || '-').toUpperCase(),
-                    jabatan: (d.jabatan || '-').toUpperCase(),
-                    masaBerlaku: (d.masa_berlaku || '-').toUpperCase(),
-                    kategori: (d.kategori || '-').toUpperCase(),
-                    provinsi: (d.provinsi || '-').toUpperCase(),
-                    kabupaten: (d.kabupaten || '-').toUpperCase(),
-                    kecDesa: (d.kecamatan_desa || '-').toUpperCase(),
+                    nama: d.nama,
+                    nomor_kta: d.nomor_kta || d.nomorId,
+                    jabatan: d.jabatan,
+                    masa_berlaku: d.masa_berlaku || d.masaBerlaku,
+                    tagline: d.tagline,
+                    kategori: d.kategori,
+                    provinsi: d.provinsi,
+                    kabupaten: d.kabupaten,
+                    kecamatan_wilayah: d.kecamatan_wilayah || d.kecamatan_desa || d.kecDesa,
+                    situs_web: d.situs_web,
                     sumberFile: d.file_name || 'Google Drive',
                     waktuScan: d.waktu || formatNow(),
                     syncStatus: 'synced'
@@ -976,8 +989,8 @@
                 records = mapped;
                 saveRecords(true);
                 renderAll();
-                setDriveHeaderStatus('Data tersinkron dari Drive', 'text-emerald-300');
-                showToast(`Berhasil memuat ${mapped.length} data dari Google Drive.`, 'success');
+                setDriveHeaderStatus('Tersinkron dari Drive', 'text-emerald-300');
+                showToast(`Berhasil memuat ${mapped.length} data dari Drive.`, 'success');
             } catch (err) {
                 setDriveHeaderStatus('Gagal tarik data Drive', 'text-amber-300');
                 showToast('Gagal tarik data Drive: ' + err.message, 'error');
@@ -1015,36 +1028,31 @@
         }
 
         // ==========================================
-        // KOMPRESI GAMBAR OTOMATIS UNTUK HP/KAMERA
+        // 1. KOMPRESI GAMBAR OTOMATIS (MAX 1000PX, JPEG 0.78)
         // ==========================================
-        function compressImageFile(file, maxDim = 1280, quality = 0.82) {
+        function compressImageToJpeg(file, maxWidth = 1000, quality = 0.78) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
                 reader.onload = (ev) => {
                     const img = new Image();
-                    img.onerror = () => reject(new Error('Format gambar tidak didukung'));
+                    img.onerror = () => reject(new Error('Format gambar tidak valid'));
                     img.onload = () => {
-                        let width = img.width;
-                        let height = img.height;
+                        let width = img.width || 1000;
+                        let height = img.height || 1000;
 
-                        if (width > maxDim || height > maxDim) {
-                            if (width >= height) {
-                                height = Math.round((height * maxDim) / width);
-                                width = maxDim;
-                            } else {
-                                width = Math.round((width * maxDim) / height);
-                                height = maxDim;
-                            }
+                        if (width > maxWidth) {
+                            height = Math.max(1, Math.round((height * maxWidth) / width));
+                            width = maxWidth;
                         }
 
                         const canvas = document.createElement('canvas');
-                        canvas.width = Math.max(1, width);
-                        canvas.height = Math.max(1, height);
+                        canvas.width = width;
+                        canvas.height = height;
                         const ctx = canvas.getContext('2d');
                         ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(0, 0, canvas.width, canvas.height);
-                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        ctx.fillRect(0, 0, width, height);
+                        ctx.drawImage(img, 0, 0, width, height);
 
                         const dataUrl = canvas.toDataURL('image/jpeg', quality);
                         resolve({
@@ -1060,7 +1068,7 @@
         }
 
         // ==========================================
-        // UPLOAD, KAMERA & PEMINDAIAN MULTI-LAYER
+        // 2. ALUR BACA CEPAT BERTINGKAT (10 FIELD)
         // ==========================================
         function setupUploadInputs() {
             const dropZone = document.getElementById('dropZone');
@@ -1114,7 +1122,7 @@
                 return;
             }
             if (isScanning) {
-                showToast('Sedang memproses gambar, tunggu sebentar.', 'warning');
+                showToast('Sedang memproses gambar...', 'warning');
                 return;
             }
 
@@ -1126,270 +1134,244 @@
             idleState.classList.add('hidden');
             activeState.classList.remove('hidden');
 
-            for (let i = 0; i < files.length; i++) {
-                const file = files[i];
-                queueCounter.textContent = `${i + 1}/${files.length}`;
-                queueCounter.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-gold-100 text-amber-900';
+            const file = files[0];
+            queueCounter.textContent = 'Memproses';
+            queueCounter.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-gold-100 text-amber-900';
+            document.getElementById('scanningStatusText').textContent = `Kompresi & baca ${file.name}...`;
+            document.getElementById('scanningSubText').textContent = 'Canvas max 1000px • JPEG 0.78';
 
-                document.getElementById('scanningStatusText').textContent = `Mengompres & memindai ${file.name}...`;
-                document.getElementById('scanningSubText').textContent = 'Maks 1280px • Multi-layer OCR';
-
-                let compressed = null;
-                try {
-                    compressed = await compressImageFile(file, 1280, 0.82);
-                    document.getElementById('scanningImagePreview').src = compressed.dataUrl;
-                } catch (compErr) {
-                    // Fallback jika kompresi gagal: tetap lanjutkan dengan pattern/filename extractor
-                    compressed = { dataUrl: '', base64: '', mimeType: file.type || 'image/jpeg' };
-                }
-
-                // Jalankan pemindaian multi-layer (tidak pernah buntu total)
-                const scanResult = await scanIdentityMultiLayer(file.name, compressed);
-
-                addScanLog(
-                    `Terbaca (${escapeHtml(scanResult.engine)}): <strong>${escapeHtml(scanResult.data.nama)}</strong>`,
-                    'success'
-                );
-
-                // Buka form verifikasi/koreksi cepat agar pengguna HP bisa langsung cek & simpan
-                activeState.classList.add('hidden');
-                idleState.classList.remove('hidden');
-                queueCounter.textContent = 'Verifikasi';
-                queueCounter.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emeraldbrand-100 text-emeraldbrand-800';
-
-                openScanVerificationModal(scanResult.data, file.name, scanResult.rawText);
-                break; // Fokuskan verifikasi 1 kartu agar layar HP tidak tumpang tindih
+            let compressed = { dataUrl: '', base64: '', mimeType: 'image/jpeg' };
+            try {
+                compressed = await compressImageToJpeg(file, 1000, 0.78);
+                document.getElementById('scanningImagePreview').src = compressed.dataUrl;
+            } catch (e) {
+                compressed = { dataUrl: '', base64: '', mimeType: 'image/jpeg' };
             }
+
+            const extraction = await extractTenFieldsFast(file.name, compressed);
+
+            addScanLog(
+                `<strong>${escapeHtml(extraction.sourceLabel)}</strong>: ${escapeHtml(extraction.data.nama)} (${escapeHtml(extraction.data.nomor_kta)})`,
+                'success'
+            );
 
             activeState.classList.add('hidden');
             idleState.classList.remove('hidden');
             queueCounter.textContent = 'Siap Scan';
             queueCounter.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emeraldbrand-50 text-emeraldbrand-800 border border-emeraldbrand-200';
             isScanning = false;
+
+            openScanVerificationModal(extraction.data, file.name, extraction.sourceLabel);
         }
 
-        async function scanIdentityMultiLayer(fileName, compressed) {
-            let rawText = '';
-
-            // Layer 1: Coba Gemini Vision API jika API Key tersedia
+        async function extractTenFieldsFast(fileName, compressed) {
             const apiKey = getGeminiApiKey();
-            if (apiKey && compressed.base64) {
+
+            // Jalur A: Jika ada Gemini API Key & online, panggil Gemini Vision (gemini-2.5-flash)
+            if (apiKey && compressed.base64 && navigator.onLine !== false) {
                 try {
-                    document.getElementById('scanningSubText').textContent = 'Mencoba Gemini Vision API...';
-                    const aiData = await callGeminiVision(apiKey, compressed.base64, compressed.mimeType);
-                    if (aiData && (aiData.nama || aiData.nomorId)) {
+                    document.getElementById('scanningSubText').textContent = 'Ekstraksi Gemini Vision (gemini-2.5-flash)...';
+                    const aiJson = await callGeminiVisionTenFields(apiKey, compressed.base64, compressed.mimeType);
+                    if (aiJson && typeof aiJson === 'object') {
                         return {
-                            engine: 'Gemini AI',
-                            data: normalizeIdentityFields(aiData, fileName),
-                            rawText: JSON.stringify(aiData)
+                            sourceLabel: 'Gemini Vision',
+                            data: normalizeTenFieldRecord({ ...aiJson, sumberFile: fileName })
                         };
                     }
-                } catch (aiErr) {
-                    // Lanjut mulus ke Layer 2 tanpa error buntu
+                } catch (err) {
+                    // Jatuh mulus ke parser pola cepat agar tidak macet
                 }
             }
 
-            // Layer 2: Coba Tesseract.js OCR di browser jika tersedia & gambar valid
-            if (window.Tesseract && compressed.dataUrl) {
-                try {
-                    document.getElementById('scanningSubText').textContent = 'Menjalankan OCR lokal browser...';
-                    const ocrPromise = window.Tesseract.recognize(compressed.dataUrl, 'eng+ind', {
-                        logger: () => {}
-                    });
-                    const timeoutPromise = new Promise((_, reject) =>
-                        setTimeout(() => reject(new Error('OCR timeout')), 12000)
-                    );
-                    const ocrRes = await Promise.race([ocrPromise, timeoutPromise]);
-                    rawText = (ocrRes?.data?.text || '').trim();
-                } catch (ocrErr) {
-                    rawText = '';
-                }
-            }
-
-            // Layer 3: Smart Pattern & Filename Extractor
-            const parsedFromTextAndFile = parseIdentityFromTextAndFilename(rawText, fileName);
+            // Jalur B: Parser pola cepat (nomor KTA, tanggal, wilayah, nama file, identitas ASLINMAS/KTP)
+            document.getElementById('scanningSubText').textContent = 'Parser pola cepat & nama file...';
+            const fastPattern = parseFastPatternsFromFilename(fileName);
             return {
-                engine: rawText ? 'Smart OCR' : 'Smart Parser',
-                data: normalizeIdentityFields(parsedFromTextAndFile, fileName),
-                rawText
+                sourceLabel: 'Parser Cepat',
+                data: normalizeTenFieldRecord({ ...fastPattern, sumberFile: fileName })
             };
         }
 
-        async function callGeminiVision(apiKey, base64Image, mimeType) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        async function callGeminiVisionTenFields(apiKey, base64Data, mimeType) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_VISION_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
             const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 12000);
+            const timer = setTimeout(() => controller.abort(), 9000);
+
+            const prompt = [
+                'Baca data identitas yang benar-benar terlihat pada gambar kartu ini saja. Jangan mengarang atau menambah data lain di luar gambar.',
+                'Kembalikan JSON valid dengan tepat 10 kunci berikut:',
+                'nama, nomor_kta, jabatan, masa_berlaku, tagline, kategori, provinsi, kabupaten, kecamatan_wilayah, situs_web.',
+                'Jika suatu field tidak terlihat jelas pada gambar, isi dengan "-".'
+            ].join(' ');
 
             try {
-                const payload = {
-                    contents: [{
-                        role: 'user',
-                        parts: [
-                            {
-                                text: 'Ekstrak data kartu identitas (KTA ASLINMAS / KTP / kartu anggota) ke JSON: nama, nomorId, jabatan, masaBerlaku, kategori, provinsi, kabupaten, kecDesa. Gunakan "-" jika tidak ada.'
-                            },
-                            { inlineData: { mimeType, data: base64Image } }
-                        ]
-                    }],
-                    generationConfig: {
-                        responseMimeType: 'application/json',
-                        responseSchema: {
-                            type: 'OBJECT',
-                            properties: {
-                                nama: { type: 'STRING' },
-                                nomorId: { type: 'STRING' },
-                                jabatan: { type: 'STRING' },
-                                masaBerlaku: { type: 'STRING' },
-                                kategori: { type: 'STRING' },
-                                provinsi: { type: 'STRING' },
-                                kabupaten: { type: 'STRING' },
-                                kecDesa: { type: 'STRING' }
-                            }
-                        }
-                    }
-                };
-
-                const res = await fetch(url, {
+                const response = await fetch(url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     signal: controller.signal,
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify({
+                        contents: [{
+                            role: 'user',
+                            parts: [
+                                { text: prompt },
+                                { inlineData: { mimeType, data: base64Data } }
+                            ]
+                        }],
+                        generationConfig: {
+                            temperature: 0,
+                            responseMimeType: 'application/json',
+                            responseSchema: {
+                                type: 'OBJECT',
+                                properties: {
+                                    nama: { type: 'STRING' },
+                                    nomor_kta: { type: 'STRING' },
+                                    jabatan: { type: 'STRING' },
+                                    masa_berlaku: { type: 'STRING' },
+                                    tagline: { type: 'STRING' },
+                                    kategori: { type: 'STRING' },
+                                    provinsi: { type: 'STRING' },
+                                    kabupaten: { type: 'STRING' },
+                                    kecamatan_wilayah: { type: 'STRING' },
+                                    situs_web: { type: 'STRING' }
+                                },
+                                propertyOrdering: [
+                                    'nama',
+                                    'nomor_kta',
+                                    'jabatan',
+                                    'masa_berlaku',
+                                    'tagline',
+                                    'kategori',
+                                    'provinsi',
+                                    'kabupaten',
+                                    'kecamatan_wilayah',
+                                    'situs_web'
+                                ]
+                            }
+                        }
+                    })
                 });
                 clearTimeout(timer);
 
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
-                const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                return JSON.parse(rawJson);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const result = await response.json();
+                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+                return JSON.parse(cleaned);
             } catch (e) {
                 clearTimeout(timer);
                 throw e;
             }
         }
 
-        function parseIdentityFromTextAndFilename(text, fileName) {
-            const upperText = (text || '').toUpperCase();
+        function parseFastPatternsFromFilename(fileName) {
             const upperFile = (fileName || '').toUpperCase();
-            const lines = upperText
-                .split(/\r?\n/)
-                .map(l => l.trim())
-                .filter(l => l.length >= 2);
+            const ktaMatch = upperFile.match(/\bASL[-_ ]?\d{4}[-_ ]?\d{4,12}\b/i);
+            const nikMatch = upperFile.match(/\b\d{16}\b/);
+            const dateMatch = upperFile.match(/\b\d{1,2}[-_ ]?(?:JAN|FEB|MAR|APR|MEI|MAY|JUN|JUL|AGU|AUG|SEP|OKT|OCT|NOV|DES|DEC)[-_ ]?\d{4}\b/i);
 
-            const out = {
-                nama: '',
-                nomorId: '',
-                jabatan: '',
-                masaBerlaku: '',
-                kategori: '',
-                provinsi: '',
-                kabupaten: '',
-                kecDesa: ''
-            };
-
-            // Ekstrak kode KTA seperti ASL-2026-1304660 dari teks maupun nama file
-            const ktaMatch = (upperText + ' ' + upperFile).match(/\bASL[-_ ]?\d{4}[-_ ]?\d{5,10}\b/i);
+            let nomorKta = '-';
             if (ktaMatch) {
-                out.nomorId = ktaMatch[0].replace(/[_\s]+/g, '-').toUpperCase();
-            } else {
-                // Coba NIK 16 digit atau nomor ID alfanumerik
-                const nikMatch = upperText.match(/\b\d{16}\b/);
-                if (nikMatch) out.nomorId = nikMatch[0];
+                nomorKta = ktaMatch[0].replace(/[_\s]+/g, '-').toUpperCase();
+            } else if (nikMatch) {
+                nomorKta = nikMatch[0];
             }
 
-            if (upperText.includes('ASLINMAS') || upperFile.includes('ASLINMAS') || ktaMatch) {
-                out.jabatan = upperText.includes('ANGGOTA') ? 'ANGGOTA ASLINMAS' : 'ANGGOTA ASLINMAS';
+            // Jika nama file cocok dengan pola KTA ASLINMAS, isi field pola yang jelas tanpa mengarang nama orang
+            const isAslinmasPattern = upperFile.includes('ASLINMAS') || Boolean(ktaMatch);
+
+            // Coba ambil nama jika ada di nama file setelah nomor KTA, misal: KTA_ASL-2026-1304660_IMAM_SYAFII.jpg
+            let namaDariFile = '-';
+            const cleanBase = (fileName || '')
+                .replace(/\.[a-z0-9]+$/i, '')
+                .replace(/KTA|DEPAN|BELAKANG|CARD|SCAN|IMG|PHOTO/gi, ' ')
+                .replace(/ASL[-_ ]?\d{4}[-_ ]?\d{4,12}/gi, ' ')
+                .replace(/\b\d+\b/g, ' ')
+                .replace(/[_-]+/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            if (/^[A-Za-z\s'.]{3,35}$/.test(cleanBase)) {
+                namaDariFile = cleanBase.toUpperCase();
             }
-            if (upperText.includes('SIMPATISAN')) out.kategori = 'SIMPATISAN';
-            if (upperText.includes('JAWA TIMUR')) out.provinsi = 'JAWA TIMUR';
 
-            const kabMatch = upperText.match(/(?:KAB\.?|KABUPATEN|KOTA)\s+[A-Z\s]{3,25}/);
-            if (kabMatch) {
-                out.kabupaten = kabMatch[0].replace(/\s+/g, ' ').trim();
-            }
-
-            const dateMatch = upperText.match(/\b\d{1,2}\s+(?:JAN|FEB|MAR|APR|MEI|MAY|JUN|JUL|AGU|AUG|SEP|OKT|OCT|NOV|DES|DEC)\s+\d{4}\b/i);
-            if (dateMatch) {
-                out.masaBerlaku = dateMatch[0].toUpperCase();
-            }
-
-            // Cari baris nama huruf kapital (bukan header/instansi)
-            const stopWords = ['ASLINMAS', 'INDONESIA', 'KARTU', 'TANDA', 'ANGGOTA', 'ASOSIASI', 'SATUAN', 'PELINDUNG', 'MASYARAKAT', 'PATRIOT', 'JAWA TIMUR', 'BANGKALAN', 'SIMPATISAN'];
-            const candidateName = lines.find(line => {
-                if (stopWords.some(sw => line.includes(sw))) return false;
-                if (/\d/.test(line)) return false;
-                return /^[A-Z\s'.]{4,35}$/.test(line);
-            });
-            if (candidateName) out.nama = candidateName;
-
-            return out;
+            return {
+                nama: namaDariFile,
+                nomor_kta: nomorKta,
+                jabatan: isAslinmasPattern ? 'ANGGOTA ASLINMAS' : '-',
+                masa_berlaku: dateMatch ? dateMatch[0].replace(/[_-]+/g, ' ').toUpperCase() : '-',
+                tagline: isAslinmasPattern ? 'PATRIOT PELINDUNG MASYARAKAT' : '-',
+                kategori: '-',
+                provinsi: '-',
+                kabupaten: '-',
+                kecamatan_wilayah: '-',
+                situs_web: isAslinmasPattern ? 'aslinmas.id' : '-'
+            };
         }
 
-        function normalizeIdentityFields(raw, fileName) {
+        function normalizeTenFieldRecord(raw = {}) {
+            const cleanUpper = (val, fallback = '-') => {
+                const s = (val === undefined || val === null ? '' : String(val)).trim();
+                return s ? s.toUpperCase() : fallback;
+            };
+            const cleanLower = (val, fallback = '-') => {
+                const s = (val === undefined || val === null ? '' : String(val)).trim();
+                return s ? s.toLowerCase() : fallback;
+            };
+
             return {
-                nama: (raw.nama || '').trim().toUpperCase() || 'IDENTITAS BARU',
-                nomorId: (raw.nomorId || '').trim().toUpperCase() || '-',
-                jabatan: (raw.jabatan || '').trim().toUpperCase() || '-',
-                masaBerlaku: (raw.masaBerlaku || '').trim().toUpperCase() || '-',
-                kategori: (raw.kategori || '').trim().toUpperCase() || '-',
-                provinsi: (raw.provinsi || '').trim().toUpperCase() || '-',
-                kabupaten: (raw.kabupaten || '').trim().toUpperCase() || '-',
-                kecDesa: (raw.kecDesa || '').trim().toUpperCase() || '-',
-                sumberFile: fileName || 'Upload Kartu'
+                id: raw.id || ('rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                nama: cleanUpper(raw.nama, '-'),
+                nomor_kta: cleanUpper(raw.nomor_kta ?? raw.nomorId, '-'),
+                jabatan: cleanUpper(raw.jabatan, '-'),
+                masa_berlaku: cleanUpper(raw.masa_berlaku ?? raw.masaBerlaku, '-'),
+                tagline: cleanUpper(raw.tagline, '-'),
+                kategori: cleanUpper(raw.kategori, '-'),
+                provinsi: cleanUpper(raw.provinsi, '-'),
+                kabupaten: cleanUpper(raw.kabupaten, '-'),
+                kecamatan_wilayah: cleanUpper(raw.kecamatan_wilayah ?? raw.kecamatan_desa ?? raw.kecDesa, '-'),
+                situs_web: cleanLower(raw.situs_web, '-'),
+                sumberFile: raw.sumberFile || raw.file_name || 'Upload Kartu',
+                waktuScan: raw.waktuScan || formatNow(),
+                syncStatus: raw.syncStatus || 'pending'
             };
         }
 
         function fillSampleAslinmasCard() {
             openScanVerificationModal(
-                { ...SAMPLE_ASLINMAS },
-                SAMPLE_ASLINMAS.sumberFile,
-                'IMAM SYAFII • ASL-2026-1304660 • ANGGOTA ASLINMAS • 10 DEC 2026 • SIMPATISAN • JAWA TIMUR • KAB. BANGKALAN • KLAMPIS - BATOR'
+                { ...SAMPLE_KTA_10_FIELD },
+                SAMPLE_KTA_10_FIELD.sumberFile,
+                'Contoh KTA 10 Field (IMAM SYAFII)'
             );
         }
 
         // ==========================================
-        // MODAL VERIFIKASI, EDIT, TAMBAH MANUAL & HAPUS
+        // MODAL VERIFIKASI, EDIT, MANUAL & HAPUS
         // ==========================================
-        function openScanVerificationModal(data, fileName, rawText = '') {
-            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-clipboard-check text-gold-400"></i><span>Verifikasi Hasil Scan</span>';
+        function openScanVerificationModal(data, fileName, sourceLabel = 'Ekstraksi Cepat') {
+            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-clipboard-check text-gold-400"></i><span>Verifikasi Hasil Baca (10 Field)</span>';
+            document.getElementById('scanModeBannerText').innerHTML = `<i class="fa-solid fa-bolt text-gold-600 mr-1.5"></i>Sumber: <strong>${escapeHtml(sourceLabel)}</strong> • Periksa/lengkapi lalu simpan.`;
             document.getElementById('editRecordId').value = '';
             document.getElementById('editSourceFile').value = fileName || 'Scan Kartu';
-            document.getElementById('editIsNewFromScan').value = 'true';
 
-            const snippetBox = document.getElementById('ocrExtractedSnippetBox');
-            const rawPreview = document.getElementById('ocrRawTextPreview');
-            if (rawText) {
-                snippetBox.classList.remove('hidden');
-                rawPreview.textContent = rawText;
-            } else {
-                snippetBox.classList.add('hidden');
-                rawPreview.textContent = '';
-            }
-
-            document.getElementById('fieldNama').value = data.nama || '';
-            document.getElementById('fieldNomorId').value = data.nomorId || '';
-            document.getElementById('fieldJabatan').value = data.jabatan || '';
-            document.getElementById('fieldBerlaku').value = data.masaBerlaku || '';
-            document.getElementById('fieldKategori').value = data.kategori || '';
-            document.getElementById('fieldProvinsi').value = data.provinsi || '';
-            document.getElementById('fieldKabupaten').value = data.kabupaten || '';
-            document.getElementById('fieldKecDesa').value = data.kecDesa || '';
+            fillTenFieldForm(data);
 
             const modal = document.getElementById('editModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
-        function openManualModal(prefill = null, titleText = 'Input Manual Cepat') {
+        function openManualModal(prefill = null, titleText = 'Input Manual 10 Field') {
             document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-gold-400"></i><span>${escapeHtml(titleText)}</span>`;
+            document.getElementById('scanModeBannerText').innerHTML = '<i class="fa-solid fa-keyboard text-emeraldbrand-700 mr-1.5"></i>Input manual identitas ke rekap & Google Drive.';
             document.getElementById('editRecordId').value = '';
             document.getElementById('editSourceFile').value = 'Input Manual';
-            document.getElementById('editIsNewFromScan').value = 'true';
-            document.getElementById('ocrExtractedSnippetBox').classList.add('hidden');
             document.getElementById('editForm').reset();
 
             if (prefill) {
-                document.getElementById('fieldNama').value = prefill.nama || '';
-                document.getElementById('fieldNomorId').value = prefill.nomorId || '';
+                fillTenFieldForm(prefill);
             }
 
             const modal = document.getElementById('editModal');
@@ -1401,24 +1383,29 @@
             const rec = records.find(r => r.id === id);
             if (!rec) return;
 
-            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-user-pen text-gold-400"></i><span>Edit Data Identitas</span>';
+            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-user-pen text-gold-400"></i><span>Edit Data (10 Field)</span>';
+            document.getElementById('scanModeBannerText').innerHTML = '<i class="fa-solid fa-pen text-emeraldbrand-700 mr-1.5"></i>Perbarui data lalu simpan ke perangkat & Drive.';
             document.getElementById('editRecordId').value = rec.id;
             document.getElementById('editSourceFile').value = rec.sumberFile || 'Edit Manual';
-            document.getElementById('editIsNewFromScan').value = 'false';
-            document.getElementById('ocrExtractedSnippetBox').classList.add('hidden');
 
-            document.getElementById('fieldNama').value = rec.nama;
-            document.getElementById('fieldNomorId').value = rec.nomorId;
-            document.getElementById('fieldJabatan').value = rec.jabatan;
-            document.getElementById('fieldBerlaku').value = rec.masaBerlaku;
-            document.getElementById('fieldKategori').value = rec.kategori;
-            document.getElementById('fieldProvinsi').value = rec.provinsi;
-            document.getElementById('fieldKabupaten').value = rec.kabupaten;
-            document.getElementById('fieldKecDesa').value = rec.kecDesa;
+            fillTenFieldForm(rec);
 
             const modal = document.getElementById('editModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+
+        function fillTenFieldForm(d = {}) {
+            document.getElementById('fieldNama').value = d.nama && d.nama !== '-' ? d.nama : '';
+            document.getElementById('fieldNomorKta').value = d.nomor_kta && d.nomor_kta !== '-' ? d.nomor_kta : '';
+            document.getElementById('fieldJabatan').value = d.jabatan && d.jabatan !== '-' ? d.jabatan : '';
+            document.getElementById('fieldMasaBerlaku').value = d.masa_berlaku && d.masa_berlaku !== '-' ? d.masa_berlaku : '';
+            document.getElementById('fieldTagline').value = d.tagline && d.tagline !== '-' ? d.tagline : '';
+            document.getElementById('fieldKategori').value = d.kategori && d.kategori !== '-' ? d.kategori : '';
+            document.getElementById('fieldProvinsi').value = d.provinsi && d.provinsi !== '-' ? d.provinsi : '';
+            document.getElementById('fieldKabupaten').value = d.kabupaten && d.kabupaten !== '-' ? d.kabupaten : '';
+            document.getElementById('fieldKecamatanWilayah').value = d.kecamatan_wilayah && d.kecamatan_wilayah !== '-' ? d.kecamatan_wilayah : '';
+            document.getElementById('fieldSitusWeb').value = d.situs_web && d.situs_web !== '-' ? d.situs_web : '';
         }
 
         function closeModal() {
@@ -1432,46 +1419,42 @@
             const id = document.getElementById('editRecordId').value;
             const sourceFile = document.getElementById('editSourceFile').value || 'Scan Kartu';
 
-            const fields = {
-                nama: document.getElementById('fieldNama').value.trim().toUpperCase(),
-                nomorId: document.getElementById('fieldNomorId').value.trim().toUpperCase(),
-                jabatan: (document.getElementById('fieldJabatan').value.trim() || '-').toUpperCase(),
-                masaBerlaku: (document.getElementById('fieldBerlaku').value.trim() || '-').toUpperCase(),
-                kategori: (document.getElementById('fieldKategori').value.trim() || '-').toUpperCase(),
-                provinsi: (document.getElementById('fieldProvinsi').value.trim() || '-').toUpperCase(),
-                kabupaten: (document.getElementById('fieldKabupaten').value.trim() || '-').toUpperCase(),
-                kecDesa: (document.getElementById('fieldKecDesa').value.trim() || '-').toUpperCase()
-            };
+            const normalized = normalizeTenFieldRecord({
+                id: id || undefined,
+                nama: document.getElementById('fieldNama').value,
+                nomor_kta: document.getElementById('fieldNomorKta').value,
+                jabatan: document.getElementById('fieldJabatan').value,
+                masa_berlaku: document.getElementById('fieldMasaBerlaku').value,
+                tagline: document.getElementById('fieldTagline').value,
+                kategori: document.getElementById('fieldKategori').value,
+                provinsi: document.getElementById('fieldProvinsi').value,
+                kabupaten: document.getElementById('fieldKabupaten').value,
+                kecamatan_wilayah: document.getElementById('fieldKecamatanWilayah').value,
+                situs_web: document.getElementById('fieldSitusWeb').value,
+                sumberFile: sourceFile,
+                waktuScan: formatNow(),
+                syncStatus: 'pending'
+            });
 
-            let targetId = id;
             if (id) {
                 const idx = records.findIndex(r => r.id === id);
                 if (idx !== -1) {
-                    records[idx] = { ...records[idx], ...fields, syncStatus: 'pending' };
+                    records[idx] = { ...records[idx], ...normalized, syncStatus: 'pending' };
                 }
             } else {
-                targetId = 'rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-                records.unshift({
-                    id: targetId,
-                    ...fields,
-                    sumberFile: sourceFile,
-                    waktuScan: formatNow(),
-                    syncStatus: 'pending'
-                });
+                records.unshift(normalized);
             }
 
             saveRecords(true);
             renderAll();
             closeModal();
-            showToast(`Data ${fields.nama} tersimpan!`, 'success');
+            showToast(`Data ${normalized.nama} tersimpan!`, 'success');
 
-            // Kirim ke Google Apps Script secara asinkron tanpa memblokir UI
-            await syncRecordToDrive(targetId);
+            await syncRecordToDrive(normalized.id);
 
-            // Auto-download Excel hanya jika Superadmin aktif & toggle aktif
             const autoDownload = document.getElementById('autoDownloadExcelToggle').checked;
             if (isSuperadmin && autoDownload) {
-                setTimeout(() => exportToExcel(true), 400);
+                setTimeout(() => exportToExcel(true), 350);
             }
         }
 
@@ -1480,7 +1463,7 @@
             if (!rec) return;
 
             document.getElementById('confirmTitle').textContent = 'Hapus Data?';
-            document.getElementById('confirmMessage').textContent = `Hapus data "${rec.nama}" (${rec.nomorId}) dari perangkat ini?`;
+            document.getElementById('confirmMessage').textContent = `Hapus data "${rec.nama}" (${rec.nomor_kta}) dari perangkat ini?`;
             const btn = document.getElementById('confirmActionBtn');
             btn.onclick = () => {
                 records = records.filter(r => r.id !== id);
@@ -1552,12 +1535,14 @@
             if (records.length > 0) {
                 const latest = records[0];
                 document.getElementById('previewLastName').textContent = latest.nama;
-                document.getElementById('previewLastId').textContent = latest.nomorId;
+                document.getElementById('previewLastId').textContent = latest.nomor_kta;
                 document.getElementById('previewLastRegion').textContent = `${latest.provinsi} • ${latest.kabupaten}`;
+                document.getElementById('previewLastMeta').textContent = `${latest.kecamatan_wilayah} • ${latest.situs_web}`;
             } else {
                 document.getElementById('previewLastName').textContent = 'Belum Ada Data';
                 document.getElementById('previewLastId').textContent = '-';
                 document.getElementById('previewLastRegion').textContent = 'Foto atau upload kartu identitas';
+                document.getElementById('previewLastMeta').textContent = 'Ekstraksi cepat 10 field';
             }
         }
 
@@ -1565,7 +1550,7 @@
             const select = document.getElementById('filterRegion');
             const current = select.value;
             const regions = [...new Set(records.map(r => r.kabupaten).filter(v => v && v !== '-'))].sort();
-            select.innerHTML = '<option value="">Semua Wilayah</option>' +
+            select.innerHTML = '<option value="">Semua Kabupaten</option>' +
                 regions.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
             if (regions.includes(current)) select.value = current;
         }
@@ -1576,8 +1561,9 @@
             return records.filter(rec => {
                 const matchReg = !reg || rec.kabupaten === reg;
                 const matchQ = !q || [
-                    rec.nama, rec.nomorId, rec.jabatan, rec.kategori,
-                    rec.provinsi, rec.kabupaten, rec.kecDesa
+                    rec.nama, rec.nomor_kta, rec.jabatan, rec.masa_berlaku,
+                    rec.tagline, rec.kategori, rec.provinsi, rec.kabupaten,
+                    rec.kecamatan_wilayah, rec.situs_web
                 ].some(f => (f || '').toLowerCase().includes(q));
                 return matchReg && matchQ;
             });
@@ -1612,12 +1598,12 @@
                     : `<button type="button" onclick="syncRecordToDrive('${rec.id}')" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 cursor-pointer">Pending • Kirim</button>`;
 
                 return `
-                    <div class="bg-slate-50/70 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+                    <div class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <span class="text-[11px] font-bold text-slate-400">#${idx + 1}</span>
                                 <h3 class="font-bold text-slate-900 text-sm truncate">${escapeHtml(rec.nama)}</h3>
-                                <p class="font-mono text-xs font-semibold text-emeraldbrand-800">${escapeHtml(rec.nomorId)}</p>
+                                <p class="font-mono text-xs font-semibold text-emeraldbrand-800">${escapeHtml(rec.nomor_kta)}</p>
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
                                 ${badge}
@@ -1629,10 +1615,11 @@
                                 </button>
                             </div>
                         </div>
-                        <div class="text-xs text-slate-600 flex flex-wrap gap-x-3 gap-y-1 pt-1 border-t border-slate-200/70">
-                            <span><strong>Jabatan:</strong> ${escapeHtml(rec.jabatan)}</span>
-                            <span><strong>Kategori:</strong> ${escapeHtml(rec.kategori)}</span>
-                            <span><strong>Wilayah:</strong> ${escapeHtml(rec.kabupaten)} (${escapeHtml(rec.kecDesa)})</span>
+                        <div class="text-xs text-slate-600 grid grid-cols-1 gap-1 pt-1.5 border-t border-slate-200/70">
+                            <div><strong>Jabatan:</strong> ${escapeHtml(rec.jabatan)} • <strong>Berlaku:</strong> ${escapeHtml(rec.masa_berlaku)}</div>
+                            <div><strong>Tagline:</strong> ${escapeHtml(rec.tagline)}</div>
+                            <div><strong>Kategori:</strong> ${escapeHtml(rec.kategori)} • <strong>Web:</strong> ${escapeHtml(rec.situs_web)}</div>
+                            <div><strong>Wilayah:</strong> ${escapeHtml(rec.provinsi)} • ${escapeHtml(rec.kabupaten)} • ${escapeHtml(rec.kecamatan_wilayah)}</div>
                         </div>
                     </div>
                 `;
@@ -1646,7 +1633,7 @@
             if (filtered.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="11" class="py-10 text-center text-slate-400 text-xs sm:text-sm">
+                        <td colspan="13" class="py-10 text-center text-slate-400 text-xs sm:text-sm">
                             Tidak ada data identitas ditemukan.
                         </td>
                     </tr>
@@ -1664,13 +1651,15 @@
                     <tr class="hover:bg-emeraldbrand-50/40 transition-colors">
                         <td class="py-3 px-3 text-center font-semibold text-slate-500">${idx + 1}</td>
                         <td class="py-3 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(rec.nama)}</td>
-                        <td class="py-3 px-3 font-mono text-xs font-semibold text-emeraldbrand-800 whitespace-nowrap">${escapeHtml(rec.nomorId)}</td>
+                        <td class="py-3 px-3 font-mono text-xs font-semibold text-emeraldbrand-800 whitespace-nowrap">${escapeHtml(rec.nomor_kta)}</td>
                         <td class="py-3 px-3 text-xs whitespace-nowrap">${escapeHtml(rec.jabatan)}</td>
-                        <td class="py-3 px-3 text-xs whitespace-nowrap">${escapeHtml(rec.masaBerlaku)}</td>
+                        <td class="py-3 px-3 text-xs whitespace-nowrap">${escapeHtml(rec.masa_berlaku)}</td>
+                        <td class="py-3 px-3 text-xs whitespace-nowrap">${escapeHtml(rec.tagline)}</td>
                         <td class="py-3 px-3 text-xs whitespace-nowrap">${escapeHtml(rec.kategori)}</td>
                         <td class="py-3 px-3 text-xs whitespace-nowrap">${escapeHtml(rec.provinsi)}</td>
                         <td class="py-3 px-3 text-xs whitespace-nowrap">${escapeHtml(rec.kabupaten)}</td>
-                        <td class="py-3 px-3 text-xs whitespace-nowrap">${escapeHtml(rec.kecDesa)}</td>
+                        <td class="py-3 px-3 text-xs whitespace-nowrap">${escapeHtml(rec.kecamatan_wilayah)}</td>
+                        <td class="py-3 px-3 text-xs whitespace-nowrap">${escapeHtml(rec.situs_web)}</td>
                         <td class="py-3 px-3 whitespace-nowrap">${syncCell}</td>
                         <td class="py-3 px-3 text-center whitespace-nowrap">
                             <div class="inline-flex items-center gap-1">
@@ -1688,7 +1677,7 @@
         }
 
         // ==========================================
-        // EXPORT KE EXCEL (.XLSX)
+        // EXPORT KE EXCEL (.XLSX) KHUSUS SUPERADMIN (5584)
         // ==========================================
         function exportToExcel(isAuto = false) {
             if (!isSuperadmin) {
@@ -1707,26 +1696,28 @@
             try {
                 const rows = records.map((r, i) => ({
                     'NO': i + 1,
-                    'NAMA LENGKAP': r.nama,
-                    'NOMOR ID / KTA': r.nomorId,
-                    'JABATAN / STATUS': r.jabatan,
-                    'MASA BERLAKU': r.masaBerlaku,
+                    'NAMA': r.nama,
+                    'NOMOR KTA': r.nomor_kta,
+                    'JABATAN': r.jabatan,
+                    'MASA BERLAKU': r.masa_berlaku,
+                    'TAGLINE': r.tagline,
                     'KATEGORI': r.kategori,
                     'PROVINSI': r.provinsi,
-                    'KABUPATEN / KOTA': r.kabupaten,
-                    'KECAMATAN - DESA': r.kecDesa,
+                    'KABUPATEN': r.kabupaten,
+                    'KECAMATAN / WILAYAH': r.kecamatan_wilayah,
+                    'SITUS WEB': r.situs_web,
                     'STATUS DRIVE': r.syncStatus === 'synced' ? 'TERKIRIM' : 'PENDING',
                     'WAKTU SCAN': r.waktuScan
                 }));
 
                 const ws = XLSX.utils.json_to_sheet(rows);
                 ws['!cols'] = [
-                    { wch: 5 }, { wch: 24 }, { wch: 20 }, { wch: 22 },
-                    { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 20 },
-                    { wch: 24 }, { wch: 14 }, { wch: 18 }
+                    { wch: 5 }, { wch: 22 }, { wch: 20 }, { wch: 22 },
+                    { wch: 16 }, { wch: 30 }, { wch: 16 }, { wch: 16 },
+                    { wch: 20 }, { wch: 24 }, { wch: 18 }, { wch: 14 }, { wch: 18 }
                 ];
                 const wb = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(wb, ws, 'Rekap_Identitas');
+                XLSX.utils.book_append_sheet(wb, ws, 'Rekap_Identitas_10Field');
 
                 const today = new Date().toISOString().slice(0, 10);
                 const filename = `Rekap_Identitas_${today}.xlsx`;
@@ -1762,10 +1753,10 @@
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
             const palette = {
-                success: 'bg-navy-900 text-white border-emerald-400',
+                success: 'bg-tealdeep-900 text-white border-emerald-400',
                 error: 'bg-red-900 text-white border-red-400',
                 warning: 'bg-amber-900 text-white border-gold-400',
-                info: 'bg-slate-800 text-white border-sky-400'
+                info: 'bg-slate-800 text-white border-emeraldbrand-400'
             };
             toast.className = `${palette[type] || palette.info} border-l-4 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm pointer-events-auto transition-all duration-200`;
             toast.textContent = message;
